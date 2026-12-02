@@ -16,8 +16,21 @@ runs:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
         HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       run: bash "$GITHUB_ACTION_PATH/../require-current-base/check.sh"
+    # npm retries a registry request only until its headers arrive, so a download that stalls partway fails after the idle
+    # timeout (five minutes by default); a minute's silence ends it sooner, and a second attempt starts a fresh download.
     - name: Install pnpm
+      id: pnpm
+      continue-on-error: true
       uses: pnpm/action-setup@v6
+      env:
+        npm_config_fetch_timeout: '60000'
+      with:
+        run_install: false
+    - name: Install pnpm again
+      if: steps.pnpm.outcome == 'failure'
+      uses: pnpm/action-setup@v6
+      env:
+        npm_config_fetch_timeout: '60000'
       with:
         run_install: false
     - name: Install Node
