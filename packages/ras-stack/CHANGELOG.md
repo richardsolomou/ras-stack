@@ -1,5 +1,12 @@
 # ras-stack
 
+## 6.0.3
+
+### Patch Changes
+
+- 427abde: Delete a closed pull request's preview when the caller runs `deploy-dokploy-preview.yml` on `pull_request` `closed`, since GitHub now blocks `pull_request_target` on public repositories by default.
+- c5ff39a: Retry the pnpm download in `setup-js` once when the npm registry stops responding partway, after a minute instead of five.
+
 ## 6.0.2
 
 ### Patch Changes
