@@ -1,5 +1,11 @@
 # posthog-web
 
+## 6
+
+Upload source maps with `@posthog/rollup-plugin` 1.8, which runs PostHog's `hog` command line instead of `posthog-cli`. `postHogSourceMaps` takes an optional `cliBinaryPath`, which its test points at a stand-in for `hog`.
+
+Upgrade: install `@posthog/rollup-plugin` 1.8.0 or newer, copy `scripts/posthogSourceMaps.ts` and its test, add `hog` to `minimumReleaseAgeExclude` (tooling 3), and remove `'@posthog/cli': true` from `allowBuilds`.
+
 ## 5
 
 Use the slim browser SDK with explicit bundles for analytics, error tracking, feature flags, logs, metrics, replay and tracing. The provider supplies the same client even when no project token is configured.

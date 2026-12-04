@@ -2,6 +2,7 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - 'posthog-*'
   - '@posthog/*'
+  - hog
   - ras-stack
 allowBuilds:
   esbuild: true

@@ -4,7 +4,6 @@ packages:
   - packages/*
   - recipes
 allowBuilds:
-  '@posthog/cli': true
   better-sqlite3: true
   core-js: false
   esbuild: true
@@ -18,6 +17,8 @@ minimumReleaseAgeExclude:
   - ras-stack
   - better-auth
   - '@better-auth/*'
-  # PostHog is a trusted publisher whose SDK fixes RAS should pick up the day they ship.
+  # PostHog is a trusted publisher whose SDK fixes RAS should pick up the day they ship. `hog` is its command line,
+  # which its build plugins depend on.
   - 'posthog-*'
   - '@posthog/*'
+  - hog

@@ -1,6 +1,6 @@
 ---
 name: tooling
-version: 2
+version: 3
 summary: TypeScript, Oxlint, Oxfmt, and Vitest on the shared presets, behind one `pnpm check`.
 requires: []
 conflicts: []

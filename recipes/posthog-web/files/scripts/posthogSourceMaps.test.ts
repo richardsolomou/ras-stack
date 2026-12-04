@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { build } from 'vite'
@@ -8,13 +8,13 @@ import { postHogSourceMaps } from './posthogSourceMaps'
 const credentials = { POSTHOG_CLI_API_KEY: 'phx_test', POSTHOG_CLI_PROJECT_ID: '1' }
 let directory: string
 
-// The plugin runs the first `posthog-cli` it finds under the working directory; this one records what it was given.
+// A stand-in for `hog`, which would call PostHog: it records each command, and the paths an upload reads from stdin.
+let hog: string
 beforeEach(async () => {
   directory = await mkdtemp(path.join(tmpdir(), 'posthog-source-maps-'))
-  const bin = path.join(directory, 'node_modules', '.bin')
-  await mkdir(bin, { recursive: true })
-  await writeFile(path.join(bin, 'posthog-cli'), `#!/bin/sh\necho "$@" >> "${directory}/cli.log"\ncat >> "${directory}/cli.log"\n`)
-  await chmod(path.join(bin, 'posthog-cli'), 0o755)
+  hog = path.join(directory, 'hog')
+  await writeFile(hog, `#!/bin/sh\necho "$@" >> "${directory}/cli.log"\n[ "$2" = upload ] && cat >> "${directory}/cli.log"\nexit 0\n`)
+  await chmod(hog, 0o755)
   vi.spyOn(process, 'cwd').mockReturnValue(directory)
 })
 afterEach(async () => {
@@ -63,7 +63,7 @@ describe('postHogSourceMaps', () => {
 describe('an uploading build', () => {
   async function uploadingBuild() {
     await writeFile(path.join(directory, 'entry.js'), 'export const answer = () => 42\n')
-    const { client } = postHogSourceMaps({ ...credentials, CI: 'true' })!
+    const { client } = postHogSourceMaps({ ...credentials, CI: 'true' }, { cliBinaryPath: hog })!
     await build({
       root: directory,
       configFile: false,
@@ -79,6 +79,7 @@ describe('an uploading build', () => {
 
   it('uploads the built chunk', async () => {
     const { dist, log } = await uploadingBuild()
+    expect(log).toContain('error-tracking upload -')
     expect(log).toContain(path.join(dist, 'entry.js'))
   })
 

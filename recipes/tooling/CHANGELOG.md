@@ -1,5 +1,11 @@
 # tooling
 
+## 3
+
+Exempt `hog`, PostHog's command line, from the release-age gate. `@posthog/rollup-plugin` and `@posthog/plugin-utils` depend on it, so a fresh PostHog release otherwise fails `pnpm install` until `hog` is a week old.
+
+Upgrade: add `- hog` after `'@posthog/*'` in `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`.
+
 ## 2
 
 Exempt `ras-stack` from the release-age gate, so a fresh ras-stack release installs the day it ships, like PostHog's packages.

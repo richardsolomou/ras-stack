@@ -127,8 +127,8 @@ importers:
         specifier: ^1.11.3
         version: 1.11.3(@types/react@19.3.0)(posthog-js@1.450.1(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@posthog/rollup-plugin':
-        specifier: ^1.6.4
-        version: 1.6.4(rollup@4.64.6)
+        specifier: ^1.8.0
+        version: 1.8.0(rollup@4.64.6)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -2086,16 +2086,56 @@ packages:
   '@posthog/browser-common@0.12.0':
     resolution: {integrity: sha512-P1CubrDp1xwYi2DQxjzJITEeMJpZ7qYcbHuhtXLHgkG8bE6gLy0JwkykjRtEFbElvJNbHQO1jQi7Cbb3JyazNw==}
 
-  '@posthog/cli@0.19.4':
-    resolution: {integrity: sha512-wDS1yNMfKYEVpWJNX0DVdmQA9//zQV6+I7Eq2NcgRL30g2TKzN/wAzob0iAI/ysibcON7D6o/LtBxfh+8JTGDw==}
-    engines: {node: '>=14.14', npm: '>=6'}
-    hasBin: true
-
   '@posthog/core@1.69.0':
     resolution: {integrity: sha512-Dbzuba/INtfyXTaPFsNeVcXjZM2WWjwFmqNobOwuIEEp9HGMy/dEsxJB37r4rvlu0F4gBbYlTft2nWFcjK/cHQ==}
 
-  '@posthog/plugin-utils@2.0.1':
-    resolution: {integrity: sha512-ZiQfUcgY65EjF2vkqL4Aau6sx0aqvSWoXaGSGu9Solnmv6e6VRjQbAU0SCKbxpJxcEsCJof9vmvnrFTQIEOUAQ==}
+  '@posthog/hog-darwin-arm64@1.1.0':
+    resolution: {integrity: sha512-YOtc/JPffuqcYDKOTLu88Rwrn29tPL9WaQQpgs0W2dTBU49rBb/wbPjUuwwvMkCn7S5ztrPXbMbETPwm4TwQjA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@posthog/hog-darwin-x64@1.1.0':
+    resolution: {integrity: sha512-5Dp9Dk1aVf+I16fv3X+eR3+FkzLh+UsK/+z6+hKwQfxEjhp4A+3aOWH+OvZKUG6sCTQ6CDW99agB/cjJrwjJhw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@posthog/hog-linux-arm64-musl@1.1.0':
+    resolution: {integrity: sha512-/+GASnyLRBRVhzXtOVbepx3tkAPwHIT+8COJf6F/JadlLBbcM1cI51OezXGGdMZlXDU2Jkk7NQCQtm7S/fCd1w==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@posthog/hog-linux-arm64@1.1.0':
+    resolution: {integrity: sha512-TNE1LV0IGCVeRVAFCv/hg8XhkG+DLs/e3P9XBWfwXAK50hnazq4ZzNF2JH4GwLR+HKBY52SQBffF0S+0KVFxUw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@posthog/hog-linux-x64-musl@1.1.0':
+    resolution: {integrity: sha512-dhoI1lLVQJHXqCBelMsUriQv1e8iUyanSnymptCCxFbMMM2AbTmnz4AFhZX/X1S10LtTQ+GsAwi4a/kpmFSYDg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@posthog/hog-linux-x64@1.1.0':
+    resolution: {integrity: sha512-+WfIgo/V0WePyIxNUvBHdWoMT+apfXF5dPuYW4k9yOXjdnRaMF+/vr4igIajvrw0cw7I5HO4fSVyjD9DP6yQRg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@posthog/hog-windows-arm64@1.1.0':
+    resolution: {integrity: sha512-etFLgSss7XZs+QAwp//vK9fnFM5j5KFB08siuEnHrZp4gmQjyAOZAZyOk1nJpqI/MoH6hWYVA/lQAvXiVi2Quw==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@posthog/hog-windows-x64@1.1.0':
+    resolution: {integrity: sha512-rlbZREX4gmSahAy2W+Q3tLpu3gbloXEPE5daSO4MvOtQSIMY6Z8gdYa2GKmkCpUGabzjuobFwysNA/Md73zNYg==}
+    cpu: [x64]
+    os: [win32]
+
+  '@posthog/plugin-utils@2.2.0':
+    resolution: {integrity: sha512-0SlZrhcfOBrP7RuRRiV8tykpAALv+7sBIYm92kke/oVxPj2cZMYntNTQ5BsLcsm8xL5kd8XxrtflbJ7h/ev85A==}
+    engines: {node: '>=22.22.0'}
 
   '@posthog/react@1.11.3':
     resolution: {integrity: sha512-YqvZb2y9jh/yW0ojUtAns0l4yHWqpu+5UeIBxZlXpyGuWlh8M4siXRMtqhEh1BKfqp6Sq2usdsQCuoUzx1QFWQ==}
@@ -2107,8 +2147,9 @@ packages:
       '@types/react':
         optional: true
 
-  '@posthog/rollup-plugin@1.6.4':
-    resolution: {integrity: sha512-T2BnNw9wqodg+Xx75Aq7Nm0wtHanvD4amlc1KJnJ/oTE76bN3okl+Cwm30WvoGSVFnrzumDYF2lrsJejplCmgw==}
+  '@posthog/rollup-plugin@1.8.0':
+    resolution: {integrity: sha512-3gdu1ecltr9hfFVkj+tL360D7rOL9TNTzamSeEiNUg9nAc8VcqAWNvNGnZuqOE8HQSfXbCDjHMhOtebd0+9mMQ==}
+    engines: {node: '>=22.22.0'}
     peerDependencies:
       rollup: '>= 4.0.0'
 
@@ -3640,6 +3681,11 @@ packages:
 
   headers-polyfill@4.0.3:
     resolution: {integrity: sha512-IScLbePpkvO846sIwOtOTDjutRMWdXdJmXdMvk6gCBHxFO8d+QKOQedyZSxFTTFYRSmlgSTDtXqqq4pcenBXLQ==}
+
+  hog@1.1.0:
+    resolution: {integrity: sha512-PYFOw8naTiXtis9OWOvwGjpqrxOy+qN2kFeJfu20NCZVXMO+pUzfTiva8zNy7hG+/8Lf8Poh0o4ReICNjSHBBQ==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   hookable@6.1.1:
     resolution: {integrity: sha512-U9LYDy1CwhMCnprUfeAZWZGByVbhd54hwepegYTK7Pi5NvqEj63ifz5z+xukznehT7i6NIZRu89Ay1AZmRsLEQ==}
@@ -6239,17 +6285,38 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@posthog/cli@0.19.4':
-    dependencies:
-      detect-libc: 2.1.2
-
   '@posthog/core@1.69.0':
     dependencies:
       '@posthog/types': 1.425.1
 
-  '@posthog/plugin-utils@2.0.1':
+  '@posthog/hog-darwin-arm64@1.1.0':
+    optional: true
+
+  '@posthog/hog-darwin-x64@1.1.0':
+    optional: true
+
+  '@posthog/hog-linux-arm64-musl@1.1.0':
+    optional: true
+
+  '@posthog/hog-linux-arm64@1.1.0':
+    optional: true
+
+  '@posthog/hog-linux-x64-musl@1.1.0':
+    optional: true
+
+  '@posthog/hog-linux-x64@1.1.0':
+    optional: true
+
+  '@posthog/hog-windows-arm64@1.1.0':
+    optional: true
+
+  '@posthog/hog-windows-x64@1.1.0':
+    optional: true
+
+  '@posthog/plugin-utils@2.2.0':
     dependencies:
       cross-spawn: 7.0.6
+      hog: 1.1.0
 
   '@posthog/react@1.11.3(@types/react@19.3.0)(posthog-js@1.450.1(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -6258,10 +6325,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@posthog/rollup-plugin@1.6.4(rollup@4.64.6)':
+  '@posthog/rollup-plugin@1.8.0(rollup@4.64.6)':
     dependencies:
-      '@posthog/cli': 0.19.4
-      '@posthog/plugin-utils': 2.0.1
+      '@posthog/plugin-utils': 2.2.0
+      hog: 1.1.0
       magic-string: 0.30.21
       rollup: 4.64.6
 
@@ -7606,6 +7673,17 @@ snapshots:
   has-flag@4.0.0: {}
 
   headers-polyfill@4.0.3: {}
+
+  hog@1.1.0:
+    optionalDependencies:
+      '@posthog/hog-darwin-arm64': 1.1.0
+      '@posthog/hog-darwin-x64': 1.1.0
+      '@posthog/hog-linux-arm64': 1.1.0
+      '@posthog/hog-linux-arm64-musl': 1.1.0
+      '@posthog/hog-linux-x64': 1.1.0
+      '@posthog/hog-linux-x64-musl': 1.1.0
+      '@posthog/hog-windows-arm64': 1.1.0
+      '@posthog/hog-windows-x64': 1.1.0
 
   hookable@6.1.1: {}
 

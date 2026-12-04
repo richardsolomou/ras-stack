@@ -1,6 +1,6 @@
 ---
 name: ci
-version: 1
+version: 2
 summary: Run `pnpm check` on every pull request and push to main through the shared workflow, with a grouped, cooled-down Dependabot policy.
 requires: []
 conflicts: []
