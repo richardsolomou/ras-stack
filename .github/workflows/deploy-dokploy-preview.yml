@@ -85,7 +85,12 @@ env:
 
 jobs:
   classify-pr:
-    if: (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.pull_requests[0]) || github.event_name == 'pull_request_target'
+    # GitHub blocks `pull_request_target` on public repositories by default, so callers delete a closed preview on
+    # `pull_request`. A fork's `pull_request` run has no secrets, so its preview waits for the prune workflow instead.
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.pull_requests[0]) ||
+      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read

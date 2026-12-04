@@ -1,6 +1,6 @@
 ---
 name: deploy-dokploy
-version: 2
+version: 3
 summary: Nitro Node server in a small non-root image, deployed to Dokploy from main by digest, with a preview per pull request.
 requires: [start-app]
 conflicts: [deploy-cloudflare]
@@ -34,6 +34,7 @@ Use `deploy-cloudflare` instead for an application whose server only renders pag
 - **Dependabot updates the Dockerfile's images.** Its `docker` ecosystem moves a tag pinned by digest to the newest tag and digest, which is how a recipe's pinned image, such as `realtime`'s runtime binaries, reaches applications. `node:24-alpine` follows its tag on every build, so Dependabot ignores its majors: moving Node is a deliberate change alongside `engines` and CI.
 - **Private images use one optional secret.** With `GHCR_PULL_TOKEN` set, the deploy passes GHCR credentials to Dokploy; without it, the image must be public. The action clears any registry configured in Dokploy's UI, so credentials have to come from the workflow.
 - **Previews use the shared reusable workflows.** `ras-stack`'s `build-dokploy-preview.yml`, `deploy-dokploy-preview.yml`, and `prune-dokploy-previews.yml` own the image build, the fork boundary (forks build an artifact without secrets; the trusted `workflow_run` publishes and deploys it after approval), the pull request comment and check, Cloudflare DNS, and cleanup. They run `pnpm exec ras preview …`, which comes from the `ras-stack` development dependency `tooling` installs. Each preview lives at `https://<app>-pr-<number>.ras.sh`, a first-level name so the `*.ras.sh` Universal SSL certificate covers it, proxied through Cloudflare so the origin only accepts Cloudflare traffic. `APP_URL` is the preview URL, so the canonical host redirect and absolute links use it.
+- **A closed pull request's preview is deleted on `pull_request`, not `pull_request_target`.** GitHub blocks `pull_request_target` on public repositories by default, so `preview-deploy.yml` listens for `pull_request` `closed`. That run has secrets only for a branch of this repository; a fork's closed preview waits for `preview-prune.yml`.
 - **Preview deploys queue rather than cancel.** `preview-deploy.yml` groups each pull request's runs and never cancels one in progress, matching the reusable workflow's own deploy group: cancelling a run midway through Dokploy and Cloudflare API calls leaves the pull request's status on building and can leave the preview half updated. A newer run waiting in the group replaces an older waiting one, so a burst of pushes still deploys only the latest, and the deploy job skips a commit that is no longer the pull request's head.
 - **A fork's preview runs only after a maintainer approves its workflow run.** A fork's `pull_request` run builds the image without secrets, but its `workflow_run` then deploys that image to the server with no further check, so GitHub's approval of the fork's run is the only gate between a stranger's code and the server. GitHub's default asks for approval only from first-time contributors, so the repository must require it for every outside contributor (see **Configuration**). Approving a run means having read the diff, because the image runs whatever it contains.
 
@@ -111,4 +112,4 @@ In Cloudflare, proxy the production hostname to the server like the other `ras.s
 - With a slow request in flight, `kill -TERM` the server: the request completes, then the app's resources close and the process exits 0.
 - `docker build -t app . && docker run --rm -p 3000:3000 app`: `docker ps` shows `healthy` within 15 seconds, `docker exec` shows `id` as `node` and `/data` writable, and `docker stop` returns in about a second.
 - Merge to `main`: **Deploy** runs after CI, its summary names the `sha-<commit>@sha256:…` reference, and Dokploy shows the same image.
-- Open a pull request: the preview comment moves from building to ready with a working `https://<app>-pr-<number>.ras.sh`, and closing the pull request deletes it.
+- Open a pull request: the preview comment moves from building to ready with a working `https://<app>-pr-<number>.ras.sh`, and closing the pull request deletes it. A fork's preview goes at the next prune.
