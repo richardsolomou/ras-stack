@@ -113,7 +113,7 @@ Use a Dokploy project/environment reserved for previews and staging-only credent
 Dokploy applications share the complete preview lifecycle through three reusable workflows:
 
 - `build-dokploy-preview.yml` builds same-repository images directly in GHCR and keeps fork images in an untrusted artifact.
-- `deploy-dokploy-preview.yml` publishes fork artifacts, resolves immutable image digests, deploys or deletes the Dokploy application, verifies health, reports status, and removes closed-PR images.
+- `deploy-dokploy-preview.yml` publishes fork artifacts, resolves immutable image digests, deploys or deletes the Dokploy application (deleting on a caller's `pull_request` `closed` run, or `pull_request_target` where a repository allows it), verifies health, reports status, and removes closed-PR images.
 - `prune-dokploy-previews.yml` removes orphaned applications and images on a schedule.
 
 Preview builds accept one `platform`, defaulting to `linux/amd64`. Set `platform: linux/arm64` when previews run on an ARM host; both registry images and fork artifacts use that target. `linux/amd64` and `linux/arm64` build on a native runner, and other platforms build under QEMU. A build that runs longer than 30 minutes fails instead of holding a runner. Fork artifacts use Docker's single-platform archive format.
