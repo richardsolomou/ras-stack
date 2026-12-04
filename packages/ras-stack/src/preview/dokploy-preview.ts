@@ -1,5 +1,6 @@
 import { appendFileSync } from 'node:fs'
 import { BlockList, isIP } from 'node:net'
+import { CloudflarePreviewDns } from './cloudflare.js'
 import { optionalEnvironment, requiredEnvironment } from './environment.js'
 
 export type DokployApplication = { applicationId: string; name: string; serverId?: string | null }
@@ -29,6 +30,7 @@ export function dokployPreviewFromEnvironment(environment: NodeJS.ProcessEnv = p
   const client = new DokployClient(config)
   const applicationName = (prNumber: string) => `${applicationPrefix}-pr-${prNumber}`
   const hostname = domain ? (prNumber: string) => `${subdomainPrefix}-${prNumber}.${domain}` : undefined
+  const dns = cloudflarePreviewDnsFromEnvironment(environment, Boolean(hostname))
   return {
     config,
     applicationName,
@@ -37,11 +39,21 @@ export function dokployPreviewFromEnvironment(environment: NodeJS.ProcessEnv = p
       client,
       applicationName,
       ...(hostname ? { hostname } : {}),
+      ...(dns ? { dns } : {}),
       port,
       ...(config.healthPath ? { healthPath: config.healthPath } : {}),
       ...(githubOutput ? { onResolved: ({ url }: { url: string }) => appendFileSync(githubOutput, `preview-url=${url}\n`) } : {}),
     }),
   }
+}
+
+function cloudflarePreviewDnsFromEnvironment(environment: NodeJS.ProcessEnv, customDomain: boolean) {
+  const apiToken = optionalEnvironment(environment, 'CLOUDFLARE_API_TOKEN')
+  const zoneId = optionalEnvironment(environment, 'CLOUDFLARE_ZONE_ID')
+  if (Boolean(apiToken) !== Boolean(zoneId)) throw new Error('CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID must be configured together')
+  if (!apiToken || !zoneId) return undefined
+  if (!customDomain) throw new Error('Cloudflare preview DNS requires PREVIEW_DOMAIN')
+  return new CloudflarePreviewDns({ apiToken, zoneId })
 }
 
 export type DokployClientOptions = {
@@ -126,6 +138,8 @@ export type DokployPreviewOptions = {
   client: DokployClient
   applicationName: (prNumber: string) => string
   hostname?: (prNumber: string) => string
+  /** Keeps a DNS record per custom hostname, owned by the preview's application name. */
+  dns?: Pick<CloudflarePreviewDns, 'upsert' | 'delete'>
   port: number
   healthPath?: string
   deploymentTimeoutMs?: number
@@ -207,6 +221,9 @@ export class DokployPreviewManager {
     }
     await this.options.onResolved?.({ host, url })
     const serverId = details?.serverId || application.serverId || undefined
+    if (this.options.dns && !generated) {
+      await this.options.dns.upsert({ hostname: host, originIp: await this.options.client.publicIp(serverId), owner: name })
+    }
     await options.configure?.({
       applicationId,
       client: this.options.client,
@@ -245,9 +262,11 @@ export class DokployPreviewManager {
   }
 
   async delete(prNumber: string, beforeDelete?: (application: DokployApplication | undefined) => void | Promise<void>) {
-    const name = this.options.applicationName(pullRequestNumber(prNumber))
+    const number = pullRequestNumber(prNumber)
+    const name = this.options.applicationName(number)
     const application = await this.options.client.application(name)
     await beforeDelete?.(application)
+    await this.deleteDns(number)
     if (!application) return false
     await this.options.client.api('application.delete', { body: { applicationId: application.applicationId } })
     return true
@@ -265,10 +284,17 @@ export class DokployPreviewManager {
       // oxlint-disable-next-line no-await-in-loop
       await beforeDelete?.(prNumber, application)
       // oxlint-disable-next-line no-await-in-loop
+      await this.deleteDns(prNumber)
+      // oxlint-disable-next-line no-await-in-loop
       await this.options.client.api('application.delete', { body: { applicationId: application.applicationId } })
       deleted.push(prNumber)
     }
     return deleted
+  }
+
+  private async deleteDns(prNumber: string) {
+    if (!this.options.dns || !this.options.hostname) return
+    await this.options.dns.delete({ hostname: this.options.hostname(prNumber), owner: this.options.applicationName(prNumber) })
   }
 
   private async waitForDeployment(applicationId: string) {
