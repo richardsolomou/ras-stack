@@ -1,6 +1,6 @@
 ---
 name: posthog-web
-version: 5
+version: 6
 summary: Browser PostHog with privacy defaults, a same-origin ingest proxy, render error capture, and source-map upload.
 requires: []
 conflicts: []
@@ -41,7 +41,7 @@ An application without TanStack Start, such as a React single-page application o
 - **Browser logs and metrics name the service `<serviceName>-web`.** `serviceName` in `src/contracts/posthog.ts` names both sides, and the server reports as `<serviceName>-server`, so the two are told apart in PostHog's logs and metrics.
 - **No console log capture.** Console output from the application and its dependencies can hold secrets and personal data. The code does not enable `captureConsoleLogs`; the SDK also follows the project's remote logs setting, so leave console capture off there too.
 - **Render errors are captured in two places.** A route with an `errorComponent` catches its render errors in the router's boundary, before any outer boundary and before the window `error` event the SDK listens to, so the router's `defaultOnCatch` captures them. A route without one throws past the router to `PostHogErrorBoundary` inside `PostHogIntegration`, which captures and shows a reload message. Both were verified in a browser; neither path alone covers every route.
-- **Source maps upload only from CI with credentials.** `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID`, the names `posthog-cli` itself reads, plus `CI=true` turn uploads on, so a developer with the key in a local `.env` does not upload every local build. `POSTHOG_UPLOAD_SOURCEMAPS=true` forces an upload anywhere, such as a Docker build where `CI` is not passed, and fails the build without credentials; `false` turns uploads off. Upload credentials stay in the build environment, never in `VITE_` variables, which reach the browser.
+- **Source maps upload only from CI with credentials.** `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID` plus `CI=true` turn uploads on, so a developer with the key in a local `.env` does not upload every local build. `POSTHOG_UPLOAD_SOURCEMAPS=true` forces an upload anywhere, such as a Docker build where `CI` is not passed, and fails the build without credentials; `false` turns uploads off. Upload credentials stay in the build environment, never in `VITE_` variables, which reach the browser.
 - **Uploaded maps are hidden and deleted.** The plugin builds hidden maps, which carry no `sourceMappingURL`, and deletes them after upload, so the original source never ships on the public site. A test builds with a stand-in `posthog-cli` and checks both.
 - **Only the browser bundle and its web workers are uploaded.** That is the code whose minified stack traces PostHog symbolicates. The server bundle is not what browsers run, and Nitro bundles it again, so maps from Vite's server environment would describe nothing deployed. Workers build separately with their own plugin instance.
 - **The Content Security Policy needs no change.** Events, remote config, and the SDK's lazy-loaded scripts all come through `/t` on the application's own origin, which `start-app`'s `'self'` sources allow. Canvas recording in replay needs `worker-src 'self' blob:`, and survey images or the toolbar need their PostHog hosts; add those to `src/server/contentSecurityPolicy.ts` only when the application uses them.
@@ -65,7 +65,7 @@ With `start-app` and `tooling`, see `stacks/full-stack/` (and `stacks/client-onl
 - `src/routes/__root.tsx`: wrap `<Outlet />` in `<PostHogIntegration>`, in the root's `Root` component, not the `Document` shell. Providers that use `usePostHog()`, such as `posthog-auth-identity`'s identity component, go inside it.
 - `src/router.tsx`: pass `defaultOnCatch: captureRenderError` to `createRouter`.
 - `vite.config.ts`: copy the two exact-match `resolve.alias` entries for `posthog-js` and `@posthog/react` from the stack. They keep existing imports on the same slim SDK and React entry in both the browser and SSR, while leaving subpaths like `posthog-js/dist/extension-bundles` resolvable. Convert the export to `defineConfig(({ mode }) => ...)`, call `postHogSourceMaps({ ...loadEnv(mode, process.cwd(), ''), ...process.env })`, add `sourceMaps?.client` to `plugins`, and set `worker: { plugins: () => [sourceMaps.worker()] }` when it is defined.
-- `pnpm-workspace.yaml`: add `'@posthog/cli': true` to `allowBuilds`, because the upload plugin's CLI downloads its binary in an install script, and `core-js: false`, because `posthog-js` depends on `core-js`, whose install script only prints a banner, and pnpm fails a fresh install on any build script `allowBuilds` does not mention.
+- `pnpm-workspace.yaml`: add `core-js: false` to `allowBuilds`, because `posthog-js` depends on `core-js`, whose install script only prints a banner, and pnpm fails a fresh install on any build script `allowBuilds` does not mention.
 
 With `deploy-cloudflare`, nothing else changes: the Cloudflare plugin bundles `posthog-js` and `@posthog/react` into the Worker, and `sourceMaps?.client` goes before its `staticHeaders` plugin.
 
