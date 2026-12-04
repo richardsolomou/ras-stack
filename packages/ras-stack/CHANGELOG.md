@@ -1,5 +1,11 @@
 # ras-stack
 
+## 6.0.4
+
+### Patch Changes
+
+- fa0fbdd: Create and delete the Cloudflare DNS record of a preview deployed through a custom `deploy-script`, as the built-in commands already do.
+
 ## 6.0.3
 
 ### Patch Changes
