@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadPreviewAppSecrets, previewHostname, pullRequestNumber } from './dokploy-preview.js'
+import { type DokployPreviewOptions, loadPreviewAppSecrets, previewHostname, pullRequestNumber } from './dokploy-preview.js'
 import { fakeDokploy, previewManager } from './testing.js'
 
+type PreviewDns = NonNullable<DokployPreviewOptions['dns']>
+
 const customHostname = (prNumber: string) => `pr-${prNumber}.example.com`
+const previewDns = (upsert: PreviewDns['upsert'] = async () => undefined) => ({
+  upsert: vi.fn(upsert),
+  delete: vi.fn<PreviewDns['delete']>(async () => undefined),
+})
 
 describe('Dokploy preview lifecycle', () => {
   it('creates, configures, deploys, and health-checks one preview', async () => {
@@ -243,6 +249,37 @@ describe('Dokploy preview lifecycle', () => {
       removed: ['2'],
       deleted: { applicationId: 'closed' },
     })
+  })
+
+  it('points the preview DNS record at the server before deploying', async () => {
+    const server = fakeDokploy({ applications: [{ applicationId: 'app-42', name: 'example-pr-42' }], serverIp: '8.8.8.8' })
+    const dns = previewDns(async () => void server.events.push('dns.upsert'))
+    await previewManager(server.fetch, { hostname: customHostname, dns }).deploy({ prNumber: '42', image: 'example', environment: '' })
+    expect({
+      upsert: dns.upsert.mock.calls[0]?.[0],
+      beforeDeploy: server.events.indexOf('dns.upsert') < server.events.indexOf('application.deploy'),
+    }).toEqual({
+      upsert: { hostname: 'pr-42.example.com', originIp: '8.8.8.8', owner: 'example-pr-42' },
+      beforeDeploy: true,
+    })
+  })
+
+  it('removes the preview DNS record on delete, even without an application', async () => {
+    const dns = previewDns()
+    await previewManager(fakeDokploy().fetch, { hostname: customHostname, dns }).delete('42')
+    expect(dns.delete).toHaveBeenCalledWith({ hostname: 'pr-42.example.com', owner: 'example-pr-42' })
+  })
+
+  it('removes the DNS record of each pruned preview', async () => {
+    const server = fakeDokploy({
+      applications: [
+        { applicationId: 'open', name: 'example-pr-1' },
+        { applicationId: 'closed', name: 'example-pr-2' },
+      ],
+    })
+    const dns = previewDns()
+    await previewManager(server.fetch, { hostname: customHostname, dns }).prune(new Set(['1']))
+    expect(dns.delete.mock.calls).toEqual([[{ hostname: 'pr-2.example.com', owner: 'example-pr-2' }]])
   })
 
   it('rejects unsafe pull request and hostname inputs', () => {

@@ -47,14 +47,20 @@ describe('Dokploy preview CLI configuration', () => {
     expect(() => dokployPreviewFromEnvironment({ ...environment, PREVIEW_REGISTRY_USERNAME: 'user' })).toThrow('configured together')
   })
 
-  it('validates custom hostname and Cloudflare configuration', async () => {
+  it('validates custom hostname and Cloudflare configuration', () => {
     expect(dokployPreviewFromEnvironment({ ...environment, PREVIEW_SUBDOMAIN_PREFIX: 'example-pr' }).config.subdomainPrefix).toBe(
       'example-pr',
     )
     expect(() => dokployPreviewFromEnvironment({ ...environment, PREVIEW_SUBDOMAIN_PREFIX: 'not.valid' })).toThrow('must be a slug')
-    await expect(runDokployPreviewCli(['delete'], { ...environment, CLOUDFLARE_API_TOKEN: 'secret', PR_NUMBER: '42' })).rejects.toThrow(
-      'must be configured together',
-    )
+    expect(() => dokployPreviewFromEnvironment({ ...environment, CLOUDFLARE_API_TOKEN: 'secret' })).toThrow('must be configured together')
+    expect(() =>
+      dokployPreviewFromEnvironment({
+        ...environment,
+        PREVIEW_DOMAIN: '',
+        CLOUDFLARE_API_TOKEN: 'secret',
+        CLOUDFLARE_ZONE_ID: '0123456789abcdef0123456789abcdef',
+      }),
+    ).toThrow('requires PREVIEW_DOMAIN')
   })
 
   it('renders per-pull-request environment values and fresh secrets', () => {

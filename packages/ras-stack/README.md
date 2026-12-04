@@ -73,7 +73,7 @@ await manager.deploy({
 })
 ```
 
-The export also provides `DokployClient` for the raw Dokploy API, `loadPreviewAppSecrets` to copy allowlisted keys of the `PREVIEW_APP_SECRETS` secret into the environment, and `pullRequestNumber`.
+The manager keeps the preview's Cloudflare DNS record when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID` are set, as the built-in commands do. The export also provides `DokployClient` for the raw Dokploy API, `loadPreviewAppSecrets` to copy allowlisted keys of the `PREVIEW_APP_SECRETS` secret into the environment, and `pullRequestNumber`.
 
 ## Everything else
 
