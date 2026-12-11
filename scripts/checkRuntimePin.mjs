@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -39,6 +40,26 @@ for (const required of ['linux/amd64', 'linux/arm64']) {
   if (!platforms.has(required)) {
     throw new Error(`${tag} has no ${required} manifest; it publishes ${[...platforms].join(', ')}`)
   }
+}
+
+// publish-runtime-binaries.yml publishes runtime-v<runtime/VERSION> and leaves the pins as they are, so a pin can lag
+// a published release. Before that release is published, the older pin is the newest one available.
+const current = `runtime-v${readFileSync(path.join(root, 'runtime/VERSION'), 'utf8').trim()}`
+if (tag !== current) {
+  const release = await fetch(`https://ghcr.io/v2/${repository}/manifests/${current}`, {
+    method: 'HEAD',
+    headers: {
+      accept: 'application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json',
+      authorization: `Bearer ${token.token}`,
+    },
+  })
+  if (release.ok) {
+    throw new Error(
+      `runtime/VERSION publishes ${current} as ${release.headers.get('docker-content-digest')}, but the repository pins ${tag}`,
+    )
+  }
+  if (release.status !== 404) throw new Error(`Checking ${current} responded ${release.status} ${release.statusText}`)
+  console.log(`${current} is not published yet, so the pin stays on ${tag}`)
 }
 
 console.log(`${pinned} resolves, covering ${[...platforms].join(' and ')}`)

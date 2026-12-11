@@ -122,12 +122,14 @@ jobs:
           }
           trap cleanup EXIT
           if [ -n "$VALIDATION_WORKFLOW" ]; then
-            release_branch="release-candidate/${tag}-${GITHUB_RUN_ID}"
+            # A re-run of this workflow keeps GITHUB_RUN_ID, so the attempt keeps its candidate apart from the earlier one.
+            release_branch="release-candidate/${tag}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
             git push origin "HEAD:refs/heads/$release_branch"
             existing_run_ids="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$VALIDATION_WORKFLOW" --branch "$release_branch" --event pull_request --limit 20 --json databaseId | jq '[.[].databaseId]')"
             release_pr="$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$GITHUB_REF_NAME" --head "$release_branch" --title "chore: release $tag" --body "Automated release for $tag after validation.")"
             validation_run_id=""
-            for _ in $(seq 1 12); do
+            # GitHub can take more than a minute to list the pull request's run, so wait up to five.
+            for _ in $(seq 1 60); do
               validation_run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$VALIDATION_WORKFLOW" --branch "$release_branch" --event pull_request --limit 20 --json databaseId,headSha | jq -r --arg sha "$release_sha" --argjson existing "$existing_run_ids" '.[] | select(.headSha == $sha and (.databaseId as $id | $existing | index($id) == null)) | .databaseId' | head -n1)"
               if [ -n "$validation_run_id" ]; then
                 break
@@ -143,7 +145,18 @@ jobs:
               )
               printf '%s\n' "${approval_run_ids[@]}" | grep -Fxq "$validation_run_id"
               for action_run_id in "${approval_run_ids[@]}"; do
+                attempt="$(gh run view "$action_run_id" --repo "$GITHUB_REPOSITORY" --json attempt --jq .attempt)"
                 gh run rerun "$action_run_id" --repo "$GITHUB_REPOSITORY"
+                # gh run rerun returns before GitHub starts the new attempt, and gh run watch on the finished attempt fails.
+                rerun_started=""
+                for _ in $(seq 1 60); do
+                  if [ "$(gh run view "$action_run_id" --repo "$GITHUB_REPOSITORY" --json attempt --jq .attempt)" -gt "$attempt" ]; then
+                    rerun_started=true
+                    break
+                  fi
+                  sleep 5
+                done
+                test -n "$rerun_started"
               done
             fi
             gh run watch "$validation_run_id" --repo "$GITHUB_REPOSITORY" --exit-status
