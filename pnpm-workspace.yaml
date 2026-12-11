@@ -22,3 +22,16 @@ minimumReleaseAgeExclude:
   - 'posthog-*'
   - '@posthog/*'
   - hog
+# Floors for transitive packages with High or Critical advisories that their parents still lock below the fix (#332).
+# Drop an entry once every parent resolves the fixed version without it.
+overrides:
+  next@<16.4.5: ^16.4.5
+  cross-spawn@<7.1.0: ^7.1.0
+  ws@>=8 <8.23.0: ^8.23.0
+  undici@>=7 <7.30.1: ^7.30.1
+  fast-uri@<3.1.9: ^3.1.9
+  postcss@<8.5.18: ^8.5.18
+  sharp@<0.35.5: ^0.35.5
+  js-yaml@<3.15.2: ^3.15.2
+  js-yaml@>=4 <4.3.2: ^4.3.2
+  dompurify@<3.5.0: ^3.5.0
