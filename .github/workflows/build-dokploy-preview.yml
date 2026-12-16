@@ -51,6 +51,14 @@ on:
         description: GitHub Actions cache scope.
         type: string
         default: preview-image
+      buildkit-image:
+        description: BuildKit image for the Buildx builder; the default is Google's Docker Hub mirror, which GitHub-hosted runners can pull without a Docker Hub login.
+        type: string
+        default: mirror.gcr.io/moby/buildkit:buildx-stable-1
+      binfmt-image:
+        description: QEMU binfmt image, used only for platforms other than linux/amd64 and linux/arm64; the default is Google's Docker Hub mirror.
+        type: string
+        default: mirror.gcr.io/tonistiigi/binfmt:latest
     secrets:
       build-secret:
         description: Optional BuildKit secret value forwarded to trusted same-repository builds.
@@ -95,5 +103,7 @@ jobs:
       build-args: ${{ inputs.build-args }}
       build-secret-id: ${{ inputs.build-secret-id }}
       cache-scope: ${{ inputs.cache-scope }}
+      buildkit-image: ${{ inputs.buildkit-image }}
+      binfmt-image: ${{ inputs.binfmt-image }}
     secrets:
       build-secret: ${{ secrets.build-secret }}
