@@ -2,7 +2,7 @@
 ARG CADDY_VERSION=2.11.4
 ARG CENTRIFUGO_VERSION=6.9.6
 
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS centrifugo
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine@sha256:d34389256c71ba781b9caf896befc399bc5327885fe91de8d3edf449a6c04b2c AS centrifugo
 ARG TARGETOS
 ARG TARGETARCH
 ARG CENTRIFUGO_VERSION
@@ -13,11 +13,11 @@ RUN wget -q "https://github.com/centrifugal/centrifugo/archive/${CENTRIFUGO_COMM
     && echo "${CENTRIFUGO_SOURCE_SHA256}  source.tar.gz" | sha256sum -c - \
     && tar -xzf source.tar.gz \
     && cd "centrifugo-${CENTRIFUGO_COMMIT}" \
-    && go get google.golang.org/grpc@v1.83.2 golang.org/x/crypto@v0.58.0 golang.org/x/net@v0.62.0 github.com/klauspost/compress@v1.20.2 \
+    && go get google.golang.org/grpc@v1.83.2 golang.org/x/crypto@v0.60.0 golang.org/x/net@v0.64.0 github.com/klauspost/compress@v1.20.2 \
     && CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -trimpath -ldflags="-s -w -X github.com/centrifugal/centrifugo/v6/internal/build.Version=${CENTRIFUGO_VERSION}" -o /out/centrifugo . \
     && cp LICENSE /out/CENTRIFUGO-LICENSE
 
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS caddy
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine@sha256:d34389256c71ba781b9caf896befc399bc5327885fe91de8d3edf449a6c04b2c AS caddy
 ARG TARGETOS
 ARG TARGETARCH
 ARG CADDY_VERSION
@@ -27,12 +27,12 @@ RUN wget -q "https://github.com/caddyserver/caddy/archive/refs/tags/v${CADDY_VER
     && echo "${CADDY_SOURCE_SHA256}  source.tar.gz" | sha256sum -c - \
     && tar -xzf source.tar.gz \
     && cd "caddy-${CADDY_VERSION}" \
-    && go get google.golang.org/grpc@v1.83.2 golang.org/x/text@v0.43.0 golang.org/x/crypto@v0.58.0 golang.org/x/net@v0.62.0 github.com/klauspost/compress@v1.20.2 github.com/go-jose/go-jose/v4@v4.1.6 \
+    && go get google.golang.org/grpc@v1.83.2 golang.org/x/text@v0.44.0 golang.org/x/crypto@v0.60.0 golang.org/x/net@v0.64.0 github.com/klauspost/compress@v1.20.2 github.com/go-jose/go-jose/v4@v4.1.6 \
     && CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -trimpath -ldflags="-s -w -X github.com/caddyserver/caddy/v2.CustomVersion=v${CADDY_VERSION}" -o /out/caddy ./cmd/caddy \
     && cp LICENSE /out/CADDY-LICENSE
 
 FROM scratch
-ARG RUNTIME_VERSION=1.0.10
+ARG RUNTIME_VERSION=1.0.11
 ARG CADDY_VERSION
 ARG CENTRIFUGO_VERSION
 LABEL org.opencontainers.image.title="ras-stack runtime binaries" \
