@@ -14,6 +14,9 @@ inputs:
   registry:
     description: Container registry hostname.
     default: ghcr.io
+  buildkit-image:
+    description: BuildKit image for the Buildx builder; the default is Google's Docker Hub mirror, which GitHub-hosted runners can pull without a Docker Hub login.
+    default: mirror.gcr.io/moby/buildkit:buildx-stable-1
 
 outputs:
   reference:
@@ -25,6 +28,7 @@ runs:
   steps:
     - uses: docker/setup-buildx-action@v4
       with:
+        driver-opts: image=${{ inputs.buildkit-image }}
         # Removing the builder takes up to a minute and buys nothing on a runner discarded after the job.
         cleanup: ${{ runner.environment != 'github-hosted' }}
     - name: Log in to private registry
