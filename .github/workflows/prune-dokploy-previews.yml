@@ -31,11 +31,16 @@ on:
         description: Trusted repository script used for app-specific lifecycle hooks.
         type: string
         default: ''
+      deploy-environment:
+        description: GitHub environment the prune job runs in, so DOKPLOY_API_KEY can be a secret of an environment limited to the default branch. Empty runs it in none.
+        type: string
+        default: ''
     secrets:
       DOKPLOY_URL:
         required: true
       DOKPLOY_API_KEY:
-        required: true
+        description: Pass it here, or keep it in deploy-environment, whose secret replaces this one.
+        required: false
       DOKPLOY_ENVIRONMENT_ID:
         required: true
       PREVIEW_APP_SECRETS:
@@ -45,6 +50,7 @@ on:
 
 jobs:
   prune:
+    environment: ${{ inputs.deploy-environment || null }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -63,11 +63,16 @@ on:
         description: Protected GitHub environment required before deploying Dependabot previews. Set to an empty string to deploy them without approval.
         type: string
         default: dependabot-preview
+      deploy-environment:
+        description: GitHub environment the job that holds the Dokploy key runs in, so DOKPLOY_API_KEY can be a secret of an environment limited to the default branch. Empty runs it in none. The default branch's workflow_run passes such a policy; a pull_request event does not, so a caller that sets this tears previews down with the prune workflow instead of on close.
+        type: string
+        default: ''
     secrets:
       DOKPLOY_URL:
         required: true
       DOKPLOY_API_KEY:
-        required: true
+        description: Pass it here, or keep it in deploy-environment, whose secret replaces this one.
+        required: false
       DOKPLOY_ENVIRONMENT_ID:
         required: true
       PREVIEW_REGISTRY_USERNAME:
@@ -170,6 +175,7 @@ jobs:
 
   deploy:
     needs: approve-deploy
+    environment: ${{ inputs.deploy-environment || null }}
     concurrency:
       group: dokploy-${{ github.repository }}-${{ inputs.application-prefix }}-pr-${{ github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number }}
       cancel-in-progress: false

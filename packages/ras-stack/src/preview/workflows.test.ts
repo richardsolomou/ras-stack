@@ -12,7 +12,14 @@ type Workflow = {
   }
   jobs: Record<
     string,
-    { 'runs-on'?: string; 'timeout-minutes'?: number; steps?: Step[]; with?: Record<string, string>; secrets?: Record<string, string> }
+    {
+      environment?: string
+      'runs-on'?: string
+      'timeout-minutes'?: number
+      steps?: Step[]
+      with?: Record<string, string>
+      secrets?: Record<string, string>
+    }
   >
 }
 
@@ -84,6 +91,27 @@ describe('Dokploy preview workflows', () => {
       imageSecret: expect.objectContaining({ required: false }),
       trustedBuildSecret: "${{ inputs.build-secret-id != '' && format('{0}={1}', inputs.build-secret-id, secrets.build-secret) || '' }}",
       untrustedBuildSecret: undefined,
+    })
+  })
+
+  it('runs the jobs that hold the Dokploy key in the caller-named environment, and in none by default', async () => {
+    const deploy = await workflow('deploy-dokploy-preview.yml')
+    const prune = await workflow('prune-dokploy-previews.yml')
+
+    expect({
+      deployDefault: deploy.on.workflow_call.inputs['deploy-environment']?.default,
+      pruneDefault: prune.on.workflow_call.inputs['deploy-environment']?.default,
+      deployJob: deploy.jobs.deploy?.environment,
+      pruneJob: prune.jobs.prune?.environment,
+      deployKeyRequired: deploy.on.workflow_call.secrets?.DOKPLOY_API_KEY?.required,
+      pruneKeyRequired: prune.on.workflow_call.secrets?.DOKPLOY_API_KEY?.required,
+    }).toEqual({
+      deployDefault: '',
+      pruneDefault: '',
+      deployJob: '${{ inputs.deploy-environment || null }}',
+      pruneJob: '${{ inputs.deploy-environment || null }}',
+      deployKeyRequired: false,
+      pruneKeyRequired: false,
     })
   })
 })
