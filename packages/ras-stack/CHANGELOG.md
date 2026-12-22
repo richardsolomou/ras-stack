@@ -1,5 +1,11 @@
 # ras-stack
 
+## 6.1.0
+
+### Minor Changes
+
+- 4e3bbe8: The Dokploy preview deploy and prune workflows take a `deploy-environment` input. Their Dokploy job runs in that GitHub environment, so `DOKPLOY_API_KEY` can be a secret of an environment that only the default branch reaches, and they no longer require the key as a passed secret.
+
 ## 6.0.6
 
 ### Patch Changes
