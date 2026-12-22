@@ -1,6 +1,6 @@
 ---
 name: realtime
-version: 4
+version: 5
 summary: Centrifugo live updates with signed tokens, React hooks, a Docker dev server, and a container supervisor.
 requires: [start-app]
 conflicts: []
@@ -83,7 +83,7 @@ See `stacks/full-stack/`:
   1. Add the binaries stage before the others. `pnpm realtime` reads its image from this line, so keep the `AS runtime-binaries` name:
 
      ```dockerfile
-     FROM ghcr.io/richardsolomou/ras-stack-runtime-binaries:runtime-v1.0.11@sha256:1837522b32fe695e2603ef608f6fa4d120d5167292b3087957641458c5ee90bc AS runtime-binaries
+     FROM ghcr.io/richardsolomou/ras-stack-runtime-binaries:runtime-v1.0.12@sha256:6677f21f940af8be7e499a19e5d6f9961788350d92d5e8ccdaaf56457b362050 AS runtime-binaries
      ```
 
   2. In the final stage, after copying `.output`:
