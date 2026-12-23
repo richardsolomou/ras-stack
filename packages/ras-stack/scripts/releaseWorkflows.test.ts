@@ -28,6 +28,19 @@ const compatibilityTagScript = () => workflowStep('ci.yml', 'publish', 'Promote 
 const releaseVerificationScript = () => workflowStep('release.yml', 'publish', 'Verify release version')
 
 describe('changeset release workflow', () => {
+  it('runs the job that holds the token in the caller-named environment, and in none by default', async () => {
+    const source = await readFile(new URL('../../../.github/workflows/release-changesets.yml', import.meta.url), 'utf8')
+    const workflow = parse(source) as {
+      on: { workflow_call: { inputs: Record<string, { default?: string }> } }
+      jobs: Record<string, { environment?: string }>
+    }
+
+    expect({
+      inputDefault: workflow.on.workflow_call.inputs.environment?.default,
+      jobEnvironment: workflow.jobs.release?.environment,
+    }).toEqual({ inputDefault: '', jobEnvironment: '${{ inputs.environment || null }}' })
+  })
+
   it('stands down when the branch carries no changesets', async () => {
     const fixture = await repository({ changesets: false })
 
