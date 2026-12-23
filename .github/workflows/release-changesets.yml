@@ -33,13 +33,18 @@ on:
         description: Package manifest whose version is used for the release tag.
         type: string
         default: package.json
+      environment:
+        description: GitHub environment the release job runs in, so CHANGESETS_TOKEN can be a secret of an environment limited to the default branch. Empty runs it in none.
+        type: string
+        default: ''
     secrets:
       CHANGESETS_TOKEN:
-        description: Optional token that creates release pull requests and triggers their workflows.
+        description: Optional token that creates release pull requests and triggers their workflows. A secret of the caller-named environment replaces the one passed here.
         required: false
 
 jobs:
   release:
+    environment: ${{ inputs.environment || null }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
