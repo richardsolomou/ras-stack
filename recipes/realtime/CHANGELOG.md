@@ -1,10 +1,16 @@
 # realtime
 
+## 6
+
+The runtime binaries image moves to `runtime-v1.0.13`, which builds Caddy with `github.com/go-chi/chi/v5` v5.5.0, because v5.4.0 in `runtime-v1.0.12` matches GO-2026-6824. Centrifugo is unchanged.
+
+Upgrade: replace the `runtime-binaries` stage's `FROM` line in `Dockerfile` with `FROM ghcr.io/richardsolomou/ras-stack-runtime-binaries:runtime-v1.0.13@sha256:8535040eace718cd490b589484d0504e83f33f97facfeee42c7704ddf89d280f AS runtime-binaries`.
+
 ## 5
 
 The runtime binaries image moves to `runtime-v1.0.12`, which builds Caddy with `github.com/grpc-ecosystem/grpc-gateway/v2` v2.29.0 and `github.com/go-chi/chi/v5` v5.4.0, because the versions linked into Caddy in `runtime-v1.0.11` have a critical-severity vulnerability (CVE-2026-37236) and a high-severity one (GHSA-rjr7-jggh-pgcp). Centrifugo is unchanged.
 
-Upgrade: replace the `runtime-binaries` stage's `FROM` line in `Dockerfile` with `FROM ghcr.io/richardsolomou/ras-stack-runtime-binaries:runtime-v1.0.12@sha256:6677f21f940af8be7e499a19e5d6f9961788350d92d5e8ccdaaf56457b362050 AS runtime-binaries`.
+Upgrade: version 6 supersedes this pin (`runtime-v1.0.12`, digest `sha256:6677f21f940af8be7e499a19e5d6f9961788350d92d5e8ccdaaf56457b362050`), so apply version 6's `FROM` line instead.
 
 ## 4
 
