@@ -18,9 +18,9 @@
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
     "@changesets/get-release-plan": "5.0.3",
-    "oxfmt": "^0.75.0",
-    "oxlint": "^1.90.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "vitest": "^4.1.12"
   },
   "engines": {
