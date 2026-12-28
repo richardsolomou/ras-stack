@@ -1,5 +1,9 @@
 # posthog-web
 
+## 7
+
+Parse the PostHog host with `new URL` instead of `URL.parse` in `src/contracts/posthog.ts`. Chrome and Firefox before 126 and Safari before 18 lack `URL.parse`, so there a production build threw while its browser bundle loaded: the server's HTML showed, nothing on the page responded, and no error reached PostHog.
+
 ## 6
 
 Upload source maps with `@posthog/rollup-plugin` 1.8, which runs PostHog's `hog` command line instead of `posthog-cli`. `postHogSourceMaps` takes an optional `cliBinaryPath`, which its test points at a stand-in for `hog`.
