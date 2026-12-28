@@ -1,6 +1,6 @@
 ---
 name: posthog-web
-version: 6
+version: 7
 summary: Browser PostHog with privacy defaults, a same-origin ingest proxy, render error capture, and source-map upload.
 requires: []
 conflicts: []
